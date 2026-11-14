@@ -10,55 +10,35 @@ resource "azurerm_resource_group" "rg" {
 }
 
 # ------------------------------------------------------------------------------
-# Hub Virtual Network
+# Modular Virtual Networks using for_each
 # ------------------------------------------------------------------------------
-resource "azurerm_virtual_network" "hub" {
-  name                = "vnet-${var.environment}-hub"
+module "virtual_networks" {
+  source   = "./modules/virtual_network"
+  for_each = var.virtual_networks
+
+  vnet_name           = "vnet-${var.environment}-${each.key}"
   location            = var.location
-  resource_group_name = azurerm_resource_group.rg["network"].name
-  address_space       = ["10.0.0.0/16"]
-
-  tags = {
-    Environment = var.environment
-    ManagedBy   = "DevSecOps-Pipeline"
-  }
+  resource_group_name = azurerm_resource_group.rg[each.value.resource_group_key].name
+  address_space       = each.value.address_space
+  subnets             = each.value.subnets
+  tags                = merge({ Environment = var.environment, ManagedBy = "DevSecOps-Pipeline" }, each.value.tags)
 }
 
 # ------------------------------------------------------------------------------
-# Subnets Provisioned using for_each
-# ------------------------------------------------------------------------------
-resource "azurerm_subnet" "subnets" {
-  for_each = var.subnets
-
-  name                 = each.key
-  resource_group_name  = azurerm_resource_group.rg["network"].name
-  virtual_network_name = azurerm_virtual_network.hub.name
-  address_prefixes     = [each.value.cidr_block]
-  service_endpoints    = each.value.service_endpoints
-}
-
-# ------------------------------------------------------------------------------
-# Azure Key Vault (Enforcing CIS Controls & Zero Trust)
+# Modular Azure Key Vault (Enforcing CIS Controls & Zero Trust) using for_each
 # ------------------------------------------------------------------------------
 data "azurerm_client_config" "current" {}
 
-resource "azurerm_key_vault" "kv" {
-  name                        = "kv-${var.environment}-sec01"
-  location                    = var.location
-  resource_group_name         = azurerm_resource_group.rg["security"].name
-  enabled_for_disk_encryption = true
-  tenant_id                   = data.azurerm_client_config.current.tenant_id
-  soft_delete_retention_days  = 90
-  purge_protection_enabled    = true
-  sku_name                    = "premium"
+module "key_vaults" {
+  source   = "./modules/key_vault"
+  for_each = var.key_vaults
 
-  network_acls {
-    bypass         = "AzureServices"
-    default_action = "Deny"
-  }
-
-  tags = {
-    Environment = var.environment
-    Compliance  = "CIS-Azure-Security"
-  }
+  name                       = "kv-${var.environment}-${each.key}"
+  location                   = var.location
+  resource_group_name        = azurerm_resource_group.rg[each.value.resource_group_key].name
+  tenant_id                  = data.azurerm_client_config.current.tenant_id
+  sku_name                   = each.value.sku_name
+  soft_delete_retention_days = each.value.soft_delete_retention_days
+  purge_protection_enabled   = each.value.purge_protection_enabled
+  tags                       = merge({ Environment = var.environment, Compliance = "CIS-Azure-Security" }, each.value.tags)
 }

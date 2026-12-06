@@ -19,21 +19,21 @@ variable "tenant_id" {
 }
 
 variable "sku_name" {
-  type        = string
-  default     = "premium"
+  type    = string
+  default = "premium"
 }
 
 variable "soft_delete_retention_days" {
-  type        = number
-  default     = 90
+  type    = number
+  default = 90
 }
 
 variable "purge_protection_enabled" {
-  type        = bool
-  default     = true
+  type    = bool
+  default = true
 }
 
 variable "tags" {
-  type        = map(string)
-  default     = {}
+  type    = map(string)
+  default = {}
 }

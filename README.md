@@ -5,7 +5,7 @@
 [![Secrets Gate](https://img.shields.io/badge/Secrets-TruffleHog%20Zero%20Leak-red?style=for-the-badge)](https://trufflesecurity.com)
 [![Testing](https://img.shields.io/badge/Automated%20Testing-Terratest%20Go-blueviolet?style=for-the-badge)](https://terratest.gruntwork.io/)
 
-Production-grade, enterprise **Azure DevSecOps Delivery Pipeline** authored in **Azure DevOps YAML** and **GitHub Actions**. Designed and maintained by **Gunjan Kumar Gaurav** (Senior Cloud & DevSecOps Consultant).
+Production-grade, enterprise **Azure DevSecOps Delivery Pipeline** authored in **Azure DevOps YAML** and **GitHub Actions**. Designed and maintained by **Gunjan Kumar Gaurav** (Cloud and DevOps Engineer).
 
 > 🎯 **Key Impact Highlight:**  
 > Integrated Shift-Left security gates directly into PR and Release workflows, successfully **reducing recurring production security findings by 30%** and elevating Microsoft Defender for Cloud secure compliance scores from **65% to 85%**.
@@ -111,5 +111,5 @@ flowchart TD
 
 ## 👤 Author
 **Gunjan Kumar Gaurav**  
-*Senior Cloud & DevSecOps Consultant*  
+*Cloud and DevOps Engineer*  
 [LinkedIn Profile](https://linkedin.com/in/gunjan-gaurav) • [GitHub](https://github.com/gunjankumargaurav7350)

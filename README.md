@@ -67,22 +67,46 @@ flowchart TD
 
 ---
 
-## 💻 Local Testing & Pre-Commit Execution
+## Step-by-Step Execution Guide
 
-To execute the entire security gate suite locally before pushing:
+### Prerequisites
+- **Terraform** `>= 1.5.0`, **TFLint**, **Checkov**, **tfsec** (or Trivy), **Go** `1.21+` (for Terratest), **Azure CLI**
 
-```bash
-chmod +x scripts/run-security-gates.sh
-./scripts/run-security-gates.sh
-```
-
-To execute the automated Go Terratest suite:
-
-```bash
-cd test
-go test -v -timeout 30m
-```
-
+### Execution Steps
+1. **Clone the repository**
+   ```bash
+   git clone https://github.com/gunjankumargaurav7350/azure-devsecops-pipeline.git
+   cd azure-devsecops-pipeline
+   ```
+2. **Copy example variables and review inputs**
+   ```bash
+   cp terraform/terraform.tfvars.example terraform/terraform.tfvars
+   ```
+3. **Format, initialize, and validate Parent + Child Terraform modules**
+   ```bash
+   terraform -chdir=terraform fmt -check -recursive
+   terraform -chdir=terraform init -backend=false
+   terraform -chdir=terraform validate
+   ```
+4. **Run the shift-left security gate suite locally**
+   ```bash
+   chmod +x scripts/run-security-gates.sh
+   ./scripts/run-security-gates.sh
+   ```
+5. **Run Go Terratest integration tests (with Azure auth active)**
+   ```bash
+   az login
+   cd test
+   go test -v -timeout 30m
+   cd ..
+   ```
+6. **Deploy via Terraform or CI/CD**
+   ```bash
+   terraform -chdir=terraform plan -out=tfplan
+   terraform -chdir=terraform apply tfplan
+   # Teardown: terraform -chdir=terraform destroy
+   ```
+   CI workflows: [.github/workflows/devsecops-ci-cd.yml](./.github/workflows/devsecops-ci-cd.yml) and [azure-pipelines.yml](./azure-pipelines.yml).
 ---
 
 ## 👤 Author
